@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Humanity's Team — Sales Dashboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:wght@400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface2: #f0ede7;
+  --border: rgba(0,0,0,0.09);
+  --border-strong: rgba(0,0,0,0.15);
+  --text: #1a1915;
+  --muted: #6b6860;
+  --hint: #a09d97;
+  --green: #1D9E75;
+  --green-light: #e1f5ee;
+  --green-dark: #085041;
+  --blue: #2563EB;
+  --blue-light: #eff6ff;
+  --amber: #B45309;
+  --amber-light: #fffbeb;
+  --red: #DC2626;
+  --red-light: #fef2f2;
+  --teal: #0891B2;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── Layout ── */
+.app { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; }
+
+/* ── Header ── */
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 32px; flex-wrap: wrap; gap: 16px;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 9px;
+  background: var(--green); display: flex; align-items: center; justify-content: center;
+}
+.brand-mark svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.brand-name { font-size: 16px; font-weight: 500; letter-spacing: -0.2px; }
+.brand-sub { font-size: 12px; color: var(--muted); font-style: italic; }
+.header-actions { display: flex; gap: 10px; }
+
+/* ── Upload zone ── */
+.upload-zone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 48px 24px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--surface);
+  position: relative;
+  transition: border-color 0.2s, background 0.2s;
+}
+.upload-zone:hover, .upload-zone.drag {
+  border-color: var(--green);
+  background: var(--green-light);
+}
+.upload-zone input {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+.upload-zone .up-icon {
+  width: 48px; height: 48px; margin: 0 auto 14px;
+  background: var(--green-light); border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+.upload-zone .up-icon svg { width: 24px; height: 24px; stroke: var(--green); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.upload-zone h2 { font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+.upload-zone p { color: var(--muted); font-size: 13px; }
+.upload-zone .formats { margin-top: 12px; display: flex; gap: 6px; justify-content: center; }
+.fmt-badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; background: var(--surface2); color: var(--muted); font-family: 'DM Mono', monospace; }
+
+/* ── File info bar ── */
+.file-bar {
+  display: none; align-items: center; gap: 14px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px 18px;
+  margin-bottom: 24px;
+}
+.file-bar.show { display: flex; }
+.file-icon-wrap {
+  width: 38px; height: 38px; border-radius: 8px;
+  background: var(--green-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.file-icon-wrap svg { width: 20px; height: 20px; stroke: var(--green); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.file-meta { flex: 1; min-width: 0; }
+.file-meta strong { font-size: 13px; font-weight: 500; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-meta span { font-size: 12px; color: var(--muted); }
+.btn-ghost {
+  padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 6px;
+  background: none; color: var(--muted); font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: color 0.15s, border-color 0.15s; white-space: nowrap;
+}
+.btn-ghost:hover { color: var(--red); border-color: var(--red); }
+
+/* ── Rules panel ── */
+.rules-panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px 22px; margin-bottom: 24px;
+}
+.rules-panel-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+}
+.panel-title { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+.rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media(max-width:600px) { .rules-grid { grid-template-columns: 1fr; } }
+.rule-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  user-select: none;
+}
+.rule-item:hover { border-color: var(--green); background: var(--green-light); }
+.rule-item.active { border-color: var(--green); background: var(--green-light); }
+.rule-item.span2 { grid-column: span 2; }
+@media(max-width:600px) { .rule-item.span2 { grid-column: span 1; } }
+.rule-check {
+  width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--border-strong);
+  background: var(--surface); flex-shrink: 0; margin-top: 1px;
+  display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+}
+.rule-item.active .rule-check { background: var(--green); border-color: var(--green); }
+.rule-item.active .rule-check::after { content: ''; display: block; width: 9px; height: 5px; border-left: 1.5px solid #fff; border-bottom: 1.5px solid #fff; transform: rotate(-45deg) translateY(-1px); }
+.rule-text { font-size: 13px; font-weight: 400; }
+.rule-sub { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 2px; }
+
+.run-row { display: flex; align-items: center; gap: 16px; }
+.btn-primary {
+  padding: 10px 24px; background: var(--green); color: #fff;
+  border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.2s; white-space: nowrap;
+}
+.btn-primary:hover { opacity: 0.88; }
+.btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+.run-status { font-size: 13px; color: var(--muted); }
+
+/* ── Log ── */
+.log-box {
+  display: none; background: #14161b; border-radius: var(--radius-sm);
+  padding: 16px 18px; font-family: 'DM Mono', monospace; font-size: 12px;
+  line-height: 1.9; max-height: 200px; overflow-y: auto; margin-top: 16px;
+}
+.log-box.show { display: block; }
+.log-ok { color: #34d399; } .log-warn { color: #fbbf24; } .log-err { color: #f87171; } .log-info { color: #60a5fa; }
+
+/* ── Dashboard ── */
+#dashboard { display: none; }
+#dashboard.show { display: block; }
+
+.dash-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+}
+.dash-title { font-size: 18px; font-weight: 500; letter-spacing: -0.3px; }
+.dash-meta { font-size: 12px; color: var(--muted); }
+
+/* ── Filters ── */
+.filters {
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 20px;
+}
+.filter-group { display: flex; flex-direction: column; gap: 4px; }
+.filter-label { font-size: 11px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+select {
+  padding: 7px 30px 7px 10px; border: 1px solid var(--border-strong);
+  border-radius: 6px; background: var(--surface2); font-size: 13px; color: var(--text);
+  cursor: pointer; appearance: none; font-family: 'DM Sans', sans-serif;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b6860' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center; min-width: 140px;
+}
+select:hover { border-color: var(--green); }
+.filter-divider { width: 1px; background: var(--border); align-self: stretch; margin: 0 4px; }
+
+/* ── Metrics ── */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.metric {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 16px 18px;
+}
+.metric-label { font-size: 11px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+.metric-value { font-size: 26px; font-weight: 500; font-family: 'DM Mono', monospace; letter-spacing: -1px; color: var(--text); line-height: 1; }
+.metric-sub { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+/* ── Charts row ── */
+.charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px; }
+@media(max-width:700px) { .charts-row { grid-template-columns: 1fr; } }
+.chart-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px;
+}
+.card-title { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 14px; }
+.chart-wrap { position: relative; width: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+/* ── Bottom row ── */
+.bottom-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media(max-width:700px) { .bottom-row { grid-template-columns: 1fr; } }
+
+/* ── Table ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  font-size: 11px; color: var(--muted); text-align: left;
+  padding: 7px 10px; border-bottom: 1px solid var(--border);
+  font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
+}
+tbody td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text); }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--surface2); }
+.mono { font-family: 'DM Mono', monospace; font-size: 12px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+.badge-green { background: var(--green-light); color: var(--green-dark); }
+.badge-blue { background: var(--blue-light); color: #1d4ed8; }
+.badge-amber { background: var(--amber-light); color: var(--amber); }
+
+.empty-dash { text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty-dash .icon { font-size: 40px; margin-bottom: 14px; }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+.divider { height: 1px; background: var(--border); margin: 24px 0; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 3v14M3 10h14"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Humanity's Team</div>
+        <div class="brand-sub">Sales Dashboard · humanitysteam.org</div>
+      </div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;padding:9px 18px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;font-size:13px;font-weight:500;transition:background 0.15s;" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='var(--surface)'">
+      <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 16 16"><path d="M8 10V2M5 5L8 2l3 3"/><path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2"/></svg>
+      Upload new CSV
+      <input type="file" id="csvInput" accept=".csv,.xlsx,.xls" style="display:none;">
+    </label>
+  </div>
+
+  <!-- Upload zone (shown when no data) -->
+  <div class="upload-zone" id="uploadZone">
+    <input type="file" id="dropInput" accept=".csv,.xlsx,.xls">
+    <div class="up-icon">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    </div>
+    <h2>Drop your sales export here</h2>
+    <p>Upload the raw CSV from admin.humanitysteam.org — cleaning runs automatically</p>
+    <div class="formats">
+      <span class="fmt-badge">.csv</span>
+      <span class="fmt-badge">.xlsx</span>
+      <span class="fmt-badge">.xls</span>
+    </div>
+  </div>
+
+  <!-- File info bar -->
+  <div class="file-bar" id="fileBar">
+    <div class="file-icon-wrap">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    </div>
+    <div class="file-meta">
+      <strong id="fileName">—</strong>
+      <span id="fileStats">—</span>
+    </div>
+    <button class="btn-ghost" onclick="clearFile()">✕ Change file</button>
+  </div>
+
+  <!-- Cleaning rules -->
+  <div class="rules-panel" id="rulesPanel" style="display:none;">
+    <div class="rules-panel-header">
+      <span class="panel-title">Cleaning rules</span>
+      <span style="font-size:12px;color:var(--muted);">All active by default</span>
+    </div>
+    <div class="rules-grid">
+      <div class="rule-item active span2" id="rule0" onclick="toggleRule(0)">
+        <div class="rule-check" id="chk0"></div>
+        <div><div class="rule-text">Divide column H (total) by 100</div><div class="rule-sub">raw cents → dollars</div></div>
+      </div>
+      <div class="rule-item active" id="rule1" onclick="toggleRule(1)">
+        <div class="rule-check" id="chk1"></div>
+        <div><div class="rule-text">Convert Unix timestamps → dates</div><div class="rule-sub">col I → MM/DD/YYYY</div></div>
+      </div>
+      <div class="rule-item active" id="rule2" onclick="toggleRule(2)">
+        <div class="rule-check" id="chk2"></div>
+        <div><div class="rule-text">Remove refunds + matched sales</div><div class="rule-sub">col A suffix _refund / negative total</div></div>
+      </div>
+      <div class="rule-item active" id="rule3" onclick="toggleRule(3)">
+        <div class="rule-check" id="chk3"></div>
+        <div><div class="rule-text">Add Net Sales column</div><div class="rule-sub">Total − (Total × 4%)</div></div>
+      </div>
+      <div class="rule-item active span2" id="rule4" onclick="toggleRule(4)">
+        <div class="rule-check" id="chk4"></div>
+        <div><div class="rule-text">Map Program names</div><div class="rule-sub">col R (uscreen) + col E (masterclass) + col Q (thrivecart) → Program</div></div>
+      </div>
+    </div>
+    <div style="margin-top:16px;">
+      <div class="run-row">
+        <button class="btn-primary" id="runBtn" onclick="runCleanup()" disabled>Clean &amp; Load Dashboard</button>
+        <span class="run-status" id="runStatus">Upload a file to get started</span>
+      </div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+  </div>
+
+  <div class="divider" id="divider" style="display:none;"></div>
+
+  <!-- Dashboard -->
+  <div id="dashboard">
+    <div class="dash-header">
+      <div>
+        <div class="dash-title">Sales Report</div>
+        <div class="dash-meta" id="dashMeta">—</div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="filter-group">
+        <span class="filter-label">Group by</span>
+        <select id="periodType" onchange="onPeriodTypeChange()">
+          <option value="day">Day</option>
+          <option value="month" selected>Month</option>
+          <option value="year">Year</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Time range</span>
+        <select id="periodValue" onchange="render()"></select>
+      </div>
+      <div class="filter-divider"></div>
+      <div class="filter-group">
+        <span class="filter-label">Affiliate</span>
+        <select id="affiliateFilter" onchange="render()"></select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Program</span>
+        <select id="programFilter" onchange="render()"></select>
+      </div>
+    </div>
+
+    <div class="metrics" id="metricsRow"></div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="card-title" id="timeChartTitle">Revenue over time</div>
+        <div class="chart-wrap" style="height:220px;"><canvas id="timeChart" role="img" aria-label="Revenue over time bar chart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="card-title">Revenue by program</div>
+        <div class="legend" id="pieLegend"></div>
+        <div class="chart-wrap" style="height:175px;"><canvas id="pieChart" role="img" aria-label="Revenue by program donut chart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="bottom-row">
+      <div class="chart-card">
+        <div class="card-title">Top affiliates</div>
+        <div class="table-wrap">
+          <table id="affiliateTable">
+            <thead><tr><th>Affiliate</th><th>Revenue</th><th>Sales</th><th>Share</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="card-title">Top programs</div>
+        <div class="table-wrap">
+          <table id="programTable">
+            <thead><tr><th>Program</th><th>Revenue</th><th>Sales</th><th>Share</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── State ──────────────────────────────────────────────────────────────
+let cleanedRows = [];  // array of objects after cleaning
+let rawData = null;
+const checks = [true, true, true, true, true];
+let timeChart = null, pieChart = null;
+
+const COLORS = ['#1D9E75','#2563EB','#B45309','#7C3AED','#0891B2','#DC2626','#059669','#D97706','#6366F1','#0284C7','#9333EA','#EA580C'];
+
+// ── Affiliate lookup: username/id → display name ───────────────────────
+const AFFILIATE_MAP = {
+  "abeselom":"Abeselom Chernet","accounting_admin":"Accounting Admin","ht1013":"Adam Amorastreya","adambarley":"Adam Barley","adambucko":"Adam Bucko","ht1352":"Adam C Hall","adamchall":"Adam C. Hall","adamgold":"Adam Goldstein","adil_kassam":"Adil Kassam","ht1209":"Adrienne Daniels","ahtayaa_leigh":"Ahtayaa Leigh","aidamurad":"Aida Murad","ht1021":"Ajit Prajapati","akuyoe":"Akuyoe Graham","ht1023":"Alain Gauthier","alan_steinfeld":"Alan Steinfeld","alexferrari":"Alex Ferrari","nextlevelsoul":"Alex Ferrari","renxueamericas":"Alexander Emmerich","newlife2024":"Alexandra Angélique","alexisbrink":"Alexis Brink","ht1024":"Alice Slater","ht1026":"AliciaMarie Belchak","alida_birch":"Alida Birch","ht1027":"Alina Balmos","ht1112":"All One Together","divine_light":"Alysa Rushton","amanda_thomas":"Amanda Thomas","amara_pagano":"Amara Pagano","ht1028":"Amarnath Inaganti","ht1029":"Amber Dickinson","ht1031":"Amikaeyla Gaston","inspired1":"Amrit Sandhu","amrita_zaffino":"Amrita Zaffino","intentiontraining":"Ana Maria Vasquez","ht1248":"Ana Vasconcelos","ht1032":"Ananda Reeves","ht1316":"Andrea Berrios","ht1033":"Andrea Chua","andi_goldman":"Andrea Goldman","ht1186":"Andrea Preece","shalv":"Andrea Vallely","ht1022":"Andrea Weiss","bodies":"Andrew Molnar","andrew_cameron_bailey":"Andrew Cameron Bailey","ht1077":"Andrew Cohen","andrewharvey":"Andrew Harvey","andrewsealy":"Andrew Sealy","ht1014":"Andrew Weaver","andygustke":"Andy Gustke","skarvada":"Andy Skarvada","time2transform":"Angel Anderson","ht1034":"Angel Hill","ht1238":"Angela Livingston","ht1109":"Angie Erving","angiesunshine":"Angie MacGray","ht1066":"Angonin","ht1035":"Anita Kuhn Carria","ht1052":"Anita Narayan","anita_sanchez":"Anita Sanchez","ht1314":"Anita Sanchez Ph.D.","ht1036":"Anna Corbett","thewellnessuniverse":"Anna Pereira","ht1037":"Anne Michelle Wand","ht1353":"Anne Wolnik","anne_marie_voorhoeve":"Anne-Marie Voorhoeve","ht1038":"Annette Kaiser","lakshmi7":"Anodea Judith","antanas_orvidas":"Antanas Orvidas","ht1287":"Antonio Santos","ht1039":"Ariana Newcomer","patricia_cagganello":"Ariel Cagganello","ariyalorenz":"Ariya Lorenz","arnoldbel":"Arnold Beltran","ashfordchancelor":"Ashford Chancelor","ht1041":"Astrid Du Petit Thouars","ht1042":"Atchimi Assani","atom_terpening":"Atom Terpening","audrey_kitagawa":"Audrey Kitagawa","autumn_skye":"Autumn Skye","averilmaher":"Averil Maher","ayub_malik":"Ayub Malik","ht1045":"Azim Khamisa","ht1047":"Barb Haydon","ht1138":"Barbara Hodgson","ht1331":"Barbara Ihloff","ht1055":"Barbara Jones","barbara_max_hubbard":"Barbara Marx Hubbard","livingfromtheheart":"Barbara Medved","ht1051":"Barbara Rose PhD","barnet_bain":"Barnet Bain","yogadog":"Barry McGee","ht1056":"Barry Rosengrant","barzan":"Barzan Khero","ben_bowler":"Ben Bowler","ben_clark":"Ben Clark","motabern":"Bernardo Mota","einstein":"Bert Heaton","berta_mmm":"Berta Mmm","bethanygrace":"Beth Folsom","bethhaley":"Beth Haley","bethanyp123":"Bethany Perry","bhushan_gadhave":"Bhushan Gadhave","bibisali":"Bibi Shanaz","ht1050":"Birendra Kumar","bbartlett":"Blaine Bartlett","oppf2020":"Bob Atkinson","bolormaa_boldbaatar":"Bolormaa Boldbaatar","bonnie":"Bonnie Buckner","discoverhealing":"Bradley Nelson","fortheloveofkids":"Brenda Miller","brendawinkleempowerment":"Brenda Winkle","brennah_hermo":"Brennah Hermo","reikiboy":"Brett Bevell","brian_russo":"Brian Russo","bridget_riggs":"Bridget Riggs","ht1053":"Brigit Ananya","bruce_lipton":"Bruce Lipton","unity_fort_lauderdale":"Bryan Sawchuk","morais":"Byanca Morais","cara_myers":"Cara Myers","cari_bacon":"Cari Bacon","cjcalleman":"Carl Calleman","carl_studna":"Carl Studna","carlarocha":"Carla Rocha","carmebt":"Carmelina Zullo","broomhill":"Caro Rennebeck","carol_chapman":"Carol Chapman","ht1059":"Carol Fitzpatrick","ht1058":"Carol Raboin","carol_solis":"Carol Solis","kaka100k":"Carolina","sophiains":"Carolyn Rivers","carolynsharp":"Carolyn Sharp","johnwbrickfoundation":"Cassandra Vieten","awakenedcompany":"Catherine Bell","chang":"Chang Beethy","chaomi":"Chaomi Gong","charissa_sims":"Charissa Sims","infiniversal":"Charles Betterton","charleseisenstein":"Charles Eisenstein","charles_taylor":"Charles Taylor","prabhumusic":"Charlotte Valinotti","ht1093":"Chen Zheng Ar-Rashid","chief_phil_lane_jr":"Chief Phil Lane Jr.","chloegoodchild":"Chloe Goodchild","sharethis":"Chris Cade","ht5000":"Chris Ocloo","chris-laszlo":"Chris Laszlo","chris-m":"Chris Mentzel","ctnbalance":"ChrisT Norman","ht1063":"Christie Ryan","ht1073":"Christina Potter-Cullum","christine_gold":"Christine Gold","diamondaspire":"Christo Becker","christopher_cooke":"Christopher Cooke","lmcvb":"Christopher Van Buren","cwi":"Christy Whitman","cindy_love_tysinger":"Cindy Love Tysinger","ht1333":"Cindy Winters","claire_lanyado":"Claire Lanyado","cgaffiliate":"Claudia Gross","claudia_w":"Claudia Welss","claudys_kantara":"Claudys Kantara","ht1264":"Cletus Hollinsied","clint_g_rogers_phd":"Clint G. Rogers PhD","colleen_joy":"Colleen","ht1067":"Colleen MacDonald","connie_and_andrew_marlow":"Connie And Andrew Marlow","connie_baxter_marlow":"Connie Baxter Marlow","connie-buffalo":"Connie Buffalo","consciouslife":"Conscious Life","ca2":"Corey Poirier","ht1320":"Cynthia Hegarty","cynthia_james":"Cynthia James","bkresources":"Cynthia Kersey","ht1074":"Cynthia McQuade-Brinkman","ht1135":"Dadoma Doma","ht1279":"Daisuke Sanada","damiriz_winborne":"Damiriz Winborne","dan_brule":"Dan Brule","ht1076":"Dan Miller","ht1087":"Daniel Stone","ht1338":"Daniele De Santana","youwealth":"Darius Barazandeh","ht1078":"Darko Velcek","darlenedelaplata":"Darlene De La Plata","daschaiek":"Dave Aschaiek","david_gershon":"David Gershon","meganpormer":"David Ghiyam","johnassaraf":"David Heller","david_korten":"David Korten","davidabheeru":"David Nicol","ht1090":"David Parejo","morningaltars":"David Schildkret","davidwalsch":"David Walsch","david_wilson":"David Wilson","dawa_phillips":"Dawa Phillips","ht1080":"Dawn Stafford","ht1030":"Dea Creator","ht1082":"Dean Duet","ht1089":"Deanna Windham","debrozman":"Deborah Rozman","ht1025":"Deborah Moldow","deborah_myers":"Deborah Myers","deborah_rollin":"Deborah Rollin","debengle":"Debra Engle","wishingwellproductions":"Debra Giusti","dipama108":"Debra Poneman","dee_meyer":"Dee Meyer","deepak_chopra":"Deepak Chopra","deliarandmae":"Delia Randmae","denise_scotto":"Denise Scotto","dennis_edwards":"Dennis Edwards","okenydt":"Dennis Taban","dennis_warner":"Dennis Warner","derek_rydall":"Derek Rydall","affs":"Desiree Hurtak","dr_desmond_berghofer":"Dr. Desmond Berghofer","ht1323":"Detraci Regula","devamiten":"Deva & Miten","ht1088":"Devendra Sharma","dianamal":"Diana Maleshkova","ht1292":"Diana Smith","diane_barnes":"Diane Barnes","ht1267":"Diane Berke","diane_haworth":"Diane Haworth","diane_longboat":"Diane Longboat","soundhumanity":"Diane Mandle","ht1355":"Diane Williams","ht1084":"Diann Alexander","ht1085":"Dianne Collins","dillon_brooks":"Dillon Brooks","ht1081":"Don Pet","ur4joy":"Donna Corbet","donna_steinhorn":"Donna Steinhorn","dvisocky":"Donna Visocky","ht1068":"Doreene Hamilton","ht1268":"Dottie Halverson","dr_desiree_hurtak":"Dr. Desiree Hurtak","ht1151":"Dr. James Weldon","dr_villoldo_villoldo":"Dr. Villoldo","ameierhofer":"Dr. Axel Meierhoefer","ht1374":"Dr. Desmond Berghofer","dr_emi_hosoda":"Dr. Emi Hosoda","dr_geraldine_schwartz":"Dr. Geraldine Schwartz","drivysoundspa":"Dr. Ivy Shadiah","ht1170":"Dr. Joanna Kujawa","ht1181":"Dr. Jude Currivan","ht1091":"Dr. Marty K. Casey","ht1095":"Dr. Mubarik Shah","murphyjackson":"Dr. Murphy Jackson","ht1273":"Dr. Richard Clugston","iiqtc":"Dr. Roger Jahnke","dr_rollin_mccraty":"Dr. Rollin McCraty","ht1357":"Dr. Rowshanak Hashemiyoon","ht1284":"Dr. Samuel Lee","ht1358":"Dr. Shelley Ostroff","drsteven":"Dr. Steve Farmer","ht1359":"Dr. Tamsin Woolley-Barker","ht1097":"Dr. Njuguna PhD","duane_elgin":"Duane Elgin","ht1043":"Dylan Clements","alliswellunlimited":"Eben Alexander","ht1101":"Edmond Richter","ht1100":"Edvaldo Pereira Lima","ht1103":"Eileen McKusick","ht1104":"Ejna Jean Fleury","ht1105":"Elaine Parke","starlingelaine":"Elaine Starling","eliandjoseph":"Eli Hans","eli_kline":"Eli Kline","ht1356":"Elisabet Sahtouris","vandermeer":"Elisabeth van der Meer","elizav":"Elizabeth Avalos","eterneaht":"Elizabeth Hare","ht1234":"Ellen Suazo","emanuel_kuntzelman":"Emanuel Kuntzelman","emily_a_francis":"Emily A. Francis","emilykady":"Emily Schulz","ht1102":"Emmanuel Dousse","emmanuelitier":"Emmanuel Itier","stemai":"Emmett Shear","ena_lipp":"Ena Lipp","ht0002":"Ephraim","empathicwriter":"Erika Harris","ernman":"Ernesto Manzanilla","erskien_lenier":"Erskien Lenier","ht1099":"Eva Abad","intuitionlab":"Eva Chestney","all4one":"Eva Lee","evamillauer":"Eva Millauer","evaloha":"Evelyn Mayhew","ht1111":"Evie Christopher","fafantuci":"Fabiola Fantuci","ht1113":"Faith Rivera","felicia_winfield":"Felicia Winfield","ht1167":"Ffo Kvasnak","fourwinds":"Four Winds","ht1057":"Francesca Carbajal","ht1065":"Francine Corbeil","fpolit42":"Francisco Pólit","frank_ra":"Frank Ra","ht1118":"Fred Andrews","ht1117":"Fred Spanjaard","freddy_silva":"Freddy Silva","freyja_wild":"Freyja Wild","janehogan":"Friend Hogan","gabegolden":"Gabe Golden","gabor_kiss":"Gabor Kiss","gaia_orion":"Gaia Orion","garnet_schulhauser":"Garnet Schulhauser","ht1126":"Garth Glass","garymalkin":"Gary Malkin","ht1258":"Gary Puckett","ht1120":"Gary Stern","gary_zukav":"Gary Zukav","ht1122":"Geneen Roth","ht1020":"George Cappannelli","georgia-kelly":"Georgia Kelly","ht1075":"Geraldine Patrick","ht1123":"Gillis Bratsch","ht1340":"Gina Bethune","peacebeginsathomesummit":"Gina Miltiadou","gina_salvati":"Gina Salvati","ht1145":"Ginette Dupuy","oneawakening4all":"Gonzalo Zapata","gstorry":"Grant Storry","greg_pacini":"Greg Pacini","gregg_braden":"Gregg Braden","gunay":"Gunay Rehimli","gunillaalexandra":"Gunilla Wigertz","club100":"Hans Meirhofer","harold_brown":"Harold Brown","harryuvegi":"Harry Uvegi","ht1146":"Hartford Matthews","haseenapatel":"Haseena Patel","ht1137":"Heart Math","thelymeboss":"Heather Gray","boss":"Heather Gray","ht1343":"Heather Hall-Dudney","heather":"Heather Hall-Dudney Stone","havenmedia":"Heather Havenwood","heidigarrett":"Heidi Garrett","heidiji":"Heidi Guber","helaineharris":"Helaine Harris","ht1243":"Helen Heinmiller","helenyeplehn":"Helen Ye Plehn","mwave":"Henk Schram","ht1136":"Henry Lepler","gsibllc":"Herve Idjidina","howard_martin":"Howard Martin","ht0000":"Humanity's Team","ian_wicks":"Ian Wicks","ht1141":"Ida Frojda","ht1143":"Ikuko Otsuka","satoriprime":"Ilan Ferdman","inakigil":"Inaki Gil","ineta":"Ineta Aulika","ht1149":"Ingrid Bredenberg","evoli":"Irma Paredes","ht1150":"Ivan Conk","iyanlavanzant":"Iyanla Vanzant","ht1152":"J M","pivotal":"Jack Johnson","jackie_knechtel":"Jackie Knechtel","jackiewoodside":"Jackie Woodside","jacod":"Jaco Duvenhage","blikstedjacob":"Jacob Bliksted Soerensen","jacquelineway365give":"Jacqueline Way","jai_thornell":"Jai Thornell","ht1012":"James Garrison","james_twyman":"James Twyman","jvpraagh":"James Van Praagh","ht1341":"James Waiya","jamie_janover":"Jamie Janover","ht1166":"Jamie Morrison","janhatcher3":"Jan Hatcher","thepassiontest":"Janet Attwood","ht1153":"Janet Head","ht1154":"Janice Duncan","ht1155":"Janie Murray","heartsolutionevolution1111":"Jason Beck","jason_glasson":"Jason Glasson","ht1156":"Javier Sanz","heartmindist":"Jean Widner","ht1189":"Jeanne White Eagle","ht1160":"Jeff Genung","jeffvenderclutte":"Jeff Vander Clute","jeffery_olsen":"Jeffery Olsen","jenniferkhill":"Jennifer Hill","mmw":"Jennifer McLean","jeralyn":"Jeralyn Glass","ht1163":"Jessica Lee","jilllublin1":"Jill Lublin","ht1164":"Jill Marce","ht1165":"Jill Marie","jill_robinson":"Jill Robinson","jim_garrison":"Jim Garrison","jim_morn":"Jim Morningstar","jomusic":"Jim Oliver","joan_borysenko":"Joan Borysenko","ht1168":"Joan D'Argo","ht1046":"Joan Rodriguez","ht1169":"Joanie Klar","ht1179":"Jocelyn Guevarra-Manago","jocelyn78nj":"Jocelyn Mercado","ht1171":"Jodi RedHawk","ht1172":"Jody Pogorzelski","ht1207":"Joel Levey","ht1044":"Johan Miller","ht1180":"John Carney","johncoombs":"John Coombs","ht1159":"John de Ruiter","iawake":"John Dupuy","ht1250":"John Falchi","ht1114":"John Farruggio","ht1173":"John Gallagher","john_lockley":"John Lockley","ht1158":"John Maybee","thecommunityadvocate":"John Tennant","ht1124":"Jon Hill","ht1175":"Jon Ramer","goldman":"Jonathan Goldman","jordan_duchnycz":"Jordan Duchnycz","josette_tkacik":"Josette Tkacik","ht1371":"Joshtrom Isaac Kureethadam","unmessablewith":"Josselyne Herman-Saccio","ht1177":"Joyce Gavan","kikiri":"Juan Kiki Rivas","judi_seavers":"Judi Seavers","ht1182":"Judith Matthews","judith_mcnelis":"Judith McNelis","ht1157":"Judy Bolin","iamjuicylife":"Juicy Life","juicy":"Juicy Life","juicy-life":"Juicy Life","ht1008":"Julia Dekker","ht1183":"Julia Furedi","ht1094":"Julianne Hanson","julieannturner_30":"Julie Ann Turner","ark_crystals":"Julie Hollingsworth","julie_horne":"Julie Horne","ht1184":"Julie Krull","juliereisler":"Julie Reisler","jewels88":"Julie Van der Hulst","ht1261":"Julie Vay","ht1342":"Jurate Bria Gattini","flowcon":"Justin Faerman","flowmastery":"Justin Faerman","pirateandfoxllc":"Justin Hadley","justinmichaelwilliams":"Justin Williams","karaudziela":"Kara Udziela","sacredacoustics":"Karen Newell","karen_no":"Karen Noe","karen_palmer":"Karen Palmer","kcp":"Karen Parker","karigrows":"Kari Farmer","kari_farmer":"Kari Farmer","karigeo":"Kari Georgiev","ht1198":"Kari Joys","kari_millar":"Kari Millar","ht1194":"Karin Backstrom","karinvolo":"Karin Volo","ht1190":"Karuna Kundalini","ht1191":"Kat Gjovik","katebutler":"Kate Butler","68989":"Kate Newburgh","katherine_thomas":"Katherine Thomas","happywritershappyreaders":"Kathryn Brown Ramsperger","masonworks":"Kathy Mason","kellysullivanwalden":"Kelly Sullivan Walden","ht1269":"Ken Elkind","ht1393":"Ken Foster","private":"Ken Honda","ht1195":"Ken Harris","ht1016":"Ken Stone","ht1196":"Kenneth Scherr","kflatt":"Kevin Flatt","otsmarketing":"Kevin Kohn","lightofman":"Kevin McCrudden","raisingourvibration":"Kevin Schoeninger","dr_keyvan_eghbali":"Keyvan Eghbali","mpolo18":"Khoon Yen","kikirivas":"Kiki Rivas","aoh":"Kim Knight","floweroflove":"Kim Van De Sande","kimberly_frank":"Kimberly Frank","kirsten_gallo":"Kirsten Gallo","kirsty_bartlett":"Kirsty Bartlett","kris_carr":"Kris Carr","kristen_gustke":"Kristen Gustke","222444":"Kristian Strang","kristin_engvig":"Kristin Engvig","bd1030":"Kurt Johnson","ladykazza":"Ladislas Yassin Nkundabanyanga","ht1203":"Lakiba Pittman","ht1204":"Lama Tashi","landriaonkka":"Landria Onkka","ht1394":"Larisa Stow","dr_larry_clay":"Larry Clay","laszlo_institute":"Laszlo Institute","laura_berman":"Laura Berman","survivingbreastcancerorg":"Laura Carfang","soulshealing":"Laura Foster","laura_george":"Laura George","karina":"Laura Karina Sanchez","lmctag":"Laura McTaggart","ht1205":"Laurie Lazar","ht1064":"Lavern Chambers","leanne_scott":"Leanne Scott","leeharrisenergy":"Lee Harris","ht1451":"Leigh McCloskey","ht1206":"Lena Simovic","ht1208":"Lexie Demirali","livinglaughter":"Liliana De Leo","lina_ashar":"Lina Ashar","ht1210":"Lina Landess","ht1398":"Linda Bjork","lindacardenconnect":"Linda Carden","vibdigital":"Linda Chavez","ht1110":"Linda Criddle","ht1211":"Linda Duong","ht1212":"Linda Kwon","akashicknowing":"Lisa Barnett","lisa_byrne":"Lisa Byrne","lisa_campion":"Lisa Campion","awareness8862":"Lisa Garr","lisa_nichols":"Lisa Nichols","lillymeadows":"Lisa Redman","ht1144":"Lise Janelle","ht1131":"Lissa Pace","lolastorry":"Lola Storry","loraman":"Loredana Man","lorielanie":"Lorie Lanie Shanks","drlotte":"Lotte Valentin","louisemahoney":"Louise Mahoney","ht1125":"Lovely Mae Parcon","lucie_rosa_stagi":"Lucie Rosa-Stagi","ludwina_van_hyfte":"Ludwina Van Hyfte","fullfill":"Luis Gonzaga","lurae_lumpkin":"Lurae Lumpkin","ht1216":"Lynette Marks","lynnsonn":"Lynn Sonnenschein","lynns":"Lynn Sullivan","lynnsutton":"Lynn Sutton","lynnestukart":"Lynne Stukart","lynne_twist":"Lynne Twist","lynniemotivates":"Lynnie Wennerstrom","mysticyogini":"Madeleine Migenes","ht1337":"Mahame Andrew","majabegan":"Maja Beganovic","ht1147":"Malidoma Soma","ht1218":"Malinda Zarate","ht1283":"Malini Rajendran","ht1219":"Manjiri Shirole","marcel_gasser":"Marcel Gasser","marcela_lobos":"Marcela Lobos","ht1417":"Marcela Lobos","yom":"Marci Shimoff","marcia_diamond":"Marcia Diamond","innerbonding":"Margaret Paul PhD","margaret_skinner":"Margaret Skinner","ht1290":"Margret Schaaf Scholl","ht1217":"Maria Maldonado","supraconsciousme":"Maria Olon Tsaroucha","maria_owczarek":"Maria Owczarek","marian_head":"Marian Head","marie_case":"Marie Case","mariestanley6":"Marie Stanley Weldon","ht1222":"Marijke Arendsen Hein","mariko_pitts":"Mariko Pitts","ht1361":"Marilyn Turkovich","mark_eckhardt":"Mark Eckhardt","mark_elliott":"Mark Elliott","ht1223":"Mark Head","mark_nepo":"Mark Nepo","pitstick":"Mark Pitstick","markporteous":"Mark Porteous","mark_wells":"Mark Wells","ht1453":"Marshall Goldsmith","martawozniak":"Marta Wozniak","ebongue":"Martin Ebongue","karen_frances_mccarthy":"Mary Frances McCarthy","mary_jo_lee":"Mary Jo Lee","mary_mcnamara":"Mary McNamara","mary_sise":"Mary Sise","ht1224":"MaryAnn D'Ambrosio","maryannestroud":"Maryanne Stroud","centerpointe":"MaryEllen Tribby","mas_sajady":"Mas Sajady","masaka":"Masakatsu Oku","masen_ewald":"Masen Ewald","matllo":"Mateo Llompart","mjkahn":"Matt and Joy Kahn","matt_weinstein":"Matt Weinstein","quantumtransformationdk":"Mattia Ottaviani","ht1334":"Maureen O'Connor","mhmluz":"Mauricio Luz","unifytheworld":"Megan Scarlett","ht1225":"Meggi Erman","ht1096":"Mehrad Nazari","ht1226":"Melisa Alexis Rivera","melissam":"Melissa Minnich","knowstresszone":"Melissa Stefanski","metkalebar":"Metka Lebar","michael_beckwith":"Michael Beckwith","ht1229":"Michael Dowd","michael_lennon":"Michael Lennon","ht1230":"Michael Lindfield","ht1086":"Michael Manville","ht1232":"Michael Norwood","ht1406":"Michael Sandler","msctest":"Michael Shaun Conaway","ht1231":"Michael Stusser","ht1233":"Michele Hunt","michelleclare":"Michelle Clare","milfer":"Milagros Fernandez","mindmovies":"Mind Movies","ht1236":"Miriam Novalle","rahavwellness":"Miriam Rahav","170":"Misa Hopkins","ht1115":"Mitchell Goldstein","devinegrace":"Mohamed Saidu Bah","ht1108":"Mohammad Mukhtar Zahid","ht1294":"Monica Flannery","monica_parker":"Monica Parker","ht1237":"Moreah Vestan","moshegersht":"Moshe Gersht","mounagaia":"Mouna Gaia","ht1239":"Muzammil Mushtaq","ht1187":"Nadia Ibrahim","nadine_bridges":"Nadine Bridges","ht1220":"Nancy Manocherian","nanlop":"Nanda Lopez","naomimcfarland":"Naomi McFarland","ht1241":"Narayanan Unnithan","ht1010":"Nasir Iqbal","nassim_haramein":"Nassim Haramein","ht1242":"Natalia Ejlertsen","nataliarod":"Natalia Rodriguez","natalie_namaste":"Natalie Glass","natalieledwell":"Natalie Ledwell","natalieviglione":"Natalie Viglione","panacea":"Nathan Crane","nikole_b":"Nikole B.","nirali":"Nirali Shah","novawightman21":"Nova Wightman","nsamba":"Nsamba Umar","frn":"Ocean Robbins","ht1199":"Oda-Andrea Wilke Rolle","oldenham":"Olden Hamabibi","lifepurposegroup":"Ole","ht1309":"Olen Gunnlaugson","ht1246":"Olga Beishir","ohansen":"Olivia Hansen","omashar":"Omashar Sanjaya","ht1247":"Omurbek Shambetov","ht1142":"Oomprakash Purohit","ht1404":"Oscar Miro-Quesada","ht1249":"Owen Willett","ozioma":"Ozioma Egwuonwu","pabloizor19":"Pablo Izaguirre","auracolors":"Pamala Oslie","kahkonenp":"Pasi Kahkonen","pato_banton":"Pato Banton","ht1015":"Patricia Barata","ht1351":"Patricia Cota-Robles","patricia_ellsburg":"Patricia Ellsburg","pfeldner":"Patricia Feldner","freyjawild":"Patricia Irby","ht1251":"Patricia Joud","ht1328":"Patricia Moore","patriciapearce":"Patricia Pearce","patricia_wagner":"Patricia Wagner","ht1069":"Patrick Nicholson","ht1252":"Patrick Schmidt","ht1376":"Paul Adamson","ht1128":"Paul Butler","paul_foley":"Paul Foley","ht1127":"Paul Gyodo","paul_j_mills":"Paul J. Mills","pperry87":"Paul Perry","paul_schumann":"Paul Schumann","ht1257":"Paul Soucy","dln":"Paul Temple","paulette_pipe":"Paulette Pipe","ht1133":"Pauli Murphy","awakeningsi":"Pauline Romas","ht1253":"Peak Wan Thow","peggy_lebo":"Peggy Lebo","ht1254":"Peggy Rose","peter_anthony":"Peter Anthony","ht1245":"Peter Appolo","peter_matthies":"Peter Matthies","peteryoung":"Peter Young","ht1255":"Petra Stampfer","ht1256":"Pravat Dhal","puriaposteo":"Puria Kastele","ht1259":"Raageshwari Loomba","ht1272":"Rachael Jayne Groover","rachelastarte":"Rachel Astarte","rachelmorrison06":"Rachel Morrison","rahinatu":"Rahinatu Adamu","rahquelstar":"RahQuel Star","ht1262":"Raining Deer Harjo","rainn_wilson":"Rainn Wilson","ralph-wilms":"Ralph Wilms","ht1300":"Ramdeo Choudhary","raquel1":"Raquel Spencer","rasha_bergen":"Rasha Bergen","rauesc":"Raul Escobar","ravgen09":"Ravindra Gariya","ht1271":"Ray Ippolito","raymo_nde":"Raymond Moody","ht1071":"RD Reddock","behappier":"Reda Ragala","reginameredith":"Regina Meredith","ht1265":"Rene Fugitt","brilliantwork":"Rev Sue Frederick","ht1083":"Rev. Dr. Dia Lynn","jonicarley":"Rev. Dr. Joni Carley","tanenbaum":"Rev. Mark Fowler","rev_murphy_t_jackson":"Rev. Murphy T. Jackson","stevenwinn":"Rev. Steven Winn","rhonda_liebig":"Rhonda Liebig","ht1385":"Riane Eisler","britestar7":"Richard Moll","ht1276":"Richard Osmaston","rick_pursell":"Rick Pursell","rick_ulfik":"Rick Ulfik","rima_bonario":"Rima Bonario","ht1270":"Rinaldo Brutoc","robert_laizer":"Robert Laizer","robert_schram":"Robert Schram","ht1275":"Robin Johnson","mastro":"Robin Mastro","thewwwproject":"Rodolfo Leon","roelsnieder":"Roel Snieder","rogerbriggs":"Roger Briggs","worldupshift":"Roger Casale","rreza":"Rokhsana Reza","rolf_kevin":"Rolf Kevin","rosmarie_birchler":"Romy Birchler","humeco1980":"Ronald Pickarski","ross_hostetter":"Ross Hostetter","ht1274":"Roxanne St Clair","ht1373":"Rt. Rev. William E. Swing","am_charizma_2024":"Rubi Zetino","ht1278":"Rukhsar Ahmad","ht1280":"Ruth Fishel","ruth_thieneman":"Ruth Thieneman","ryan_parks":"Ryan Parks","dr_stephen_g_post":"Dr. Stephen G. Post","ht1098":"S Srinivasan","ht1281":"Sabina Lazzaris","ht1282":"Sabinije von Gaffron","sabrinatruscott":"Sabrina Truscott","ht1301":"Sabrina Wright","sadhviji":"Sadhvi Bhagawati Saraswati","sage_lavine":"Sage Lavine","jsahithp":"Sahit Hidalgo-Peralta","sahrishkazmi":"Sahrish Kazmi","saje_dyer":"Saje Dyer","samuel_kiwasz":"Samuel Kiwasz","sande_hart":"Sande Hart","sandi_liss":"Sandi Liss","sandiesedg":"Sandie Sedgbeer","ht1285":"Sandra Baynton","ht1291":"Sandra de Castro Buffington","successopad2020":"Sandra Willie","ht1286":"Sanford Anderson","mynewroots":"Sarah Britton","alkimea":"Sarah McCrum","villagewitch":"Sarah Wu","sasarabi":"Sasa Rabi","ht1161":"Scott Sanders","ht1244":"Seleyn DeYarus","ht1293":"Selma Harwell","shaitubali":"Shai Tubali","dr_shamini_jain":"Shamini Jain","ht1178":"Shamini Jain","kaiser":"Shannon Kaiser","yogisharmila":"Sharmila Yogi","sharonlechter":"Sharon Lechter","a432life":"Shawn Anderson","shawn_heinrichs":"Shawn Heinrichs","street3":"Shawn Mark","ht1297":"Shawna Newcomb","alara2020":"Shefali Burns","sheila_cash":"Sheila Cash","ht1054":"Shena Brim","ht1299":"Sheri Herndon","ht1308":"Sherwood Dunlop","thegateofunity":"Shifra Hendre","lovetuner528hz":"Sigmar Berg","simran":"Sim","simon_haiduk":"Simon Haiduk","ht1092":"Sir Carlos Warter","ht1303":"Sister Jenna","sneska":"Snjezana Ristic","ssdoe19":"Sondra Doe","qmm":"Song Chengxiang","soren_russow":"Soren Russow","angela-sparks":"Sounds True","upto2018":"Stacy Keibler","stacysteinberg":"Stacy Steinberg","ht1305":"Star Bobatoon","steiner_ditlefsen":"Steiner Ditlefsen","ht1332":"Steph St. Amand","stephaniejames":"Stephanie James","ht1240":"Stephanie Pitman","ht1367":"Stephanie Villafuerte","stephen_huszar":"Stephen Huszar","steve_bhaerman":"Steve Bhaerman","steve_farrell":"Steve Farrell","ht1306":"Steve McIntosh","ht1455":"Steve Rogers","steven_mr_covey":"Steven MR Covey","stephen11":"Steven MR Covey","drsuemorter":"Sue Morter","ht1335":"Suresh Bampelly","ht1310":"Suresh Mallick","holomovement":"Susan Belchamber","ht1295":"Susan E Fox","ht1011":"Susan Holland","ht1235":"Susan Hutchins","ht1311":"Susan Sulc","susanabello":"Susana Bello","subel":"Susana Bello","suzbyers":"Suz Byers","srgiesemann":"Suzanne Giesemann","suzanne_hubbard":"Suzanne Hubbard","suzilula":"Suzi Lula","ht1312":"Swati Pal","syl_clute":"Sylvia Clute","ht1266":"Sylvia Sumter","g20interfaith":"Tadia Rice","ht1402":"Tamar Loehr","ht1148":"Tamara Belsak","tammy_lawman":"Tammy Lawman","linklab":"Tammy Lawman","ht1313":"Tania Guimaraes","soulmiles":"Taruja Peng","ht1315":"Tas Esmail","ht1363":"Tatiana Speed","tavasz":"Tavasz Krisztina","circlewisdom":"Teana David","teresa_collins":"Teresa Collins","firewoman":"Terez Hartmann","terri_murphy":"Terri Murphy","sacredintelligence":"Terrlyn Curry Avery","testaffiliate":"Test","test00001":"Test","pathwaystopeace":"Tezikiah Gabriel","tmgudlwa":"Thandisizwe Mgudlwa","ht1366":"The Brothers Koren","ht1318":"Thierry de Wijn","thoma_ewen":"Thoma Ewen","ht1319":"Thomas Lincoln","tmb001":"Tiina-Maija Bergman","tim_noe":"Tim Noe","youtube_ads":"Tim Noe Ads","soulguide":"Timothy Noe","tina_lifford":"Tina Lifford","guanjingmethod":"Ting Ting Guan","tom_acklin":"Tom Acklin","tombougsty":"Tom Bougsty","bizgolfer":"Tom Matzen","ht1322":"Tomoko Yasui","224535":"Tori Cota-Robles","ht1298":"Travis","tricia_barker":"Tricia Barker","ht1324":"Tricia McCannon","trina_wyatt":"Trina Wyatt","tubexholdings":"Tubex Quantum Holdings","ufukebru":"Ufuk Ebru Doleneken","thomas_hubl":"Ute Kostanjevec (Thomas Hubl)","valerielove":"Valerie Love","vals":"Valerie Shoopman","ht1325":"Vani Grover","veronique":"Veronique Navette","viclop":"Victor Lopez Rossi","ht1326":"Virginia Sanchez","viviane_casimir":"Viviane Casimir","ht1329":"Wanda Bass","ht1197":"White Kinsey","ht1327":"Willi Reinhard","ht1330":"William Coverdale","ht1061":"William Ury","wfn":"Wisdom From North","ht1072":"Worldwide Meeting on Human Values","ht1336":"Xiye Bastida","ht1162":"Xu Tingwei","ht1364":"Yan Golding","yanni_maniates":"Yanni Maniates","voyaj":"Yasmine El Baggari","yuka_saionji":"Yuka Saionji","yulaiwan":"Yulai Wan","ht1129":"Yuliana Hartanto","lightnet":"Zenka Caro"
+};
+
+function lookupAffiliate(id) {
+  if (!id || id === 'none') return 'Direct / None';
+  const key = String(id).trim().toLowerCase();
+  // Try exact match first, then lowercase match
+  return AFFILIATE_MAP[id] || AFFILIATE_MAP[key] || id;
+}
+
+// ── Column indices (0-based) ────────────────────────────────────────────
+const C = { A:0, B:1, E:4, H:7, I:8, J:9, Q:16, R:17 };
+
+// ── Rule toggles ────────────────────────────────────────────────────────
+function toggleRule(i) {
+  checks[i] = !checks[i];
+  document.getElementById('rule'+i).classList.toggle('active', checks[i]);
+}
+
+// ── File handling ────────────────────────────────────────────────────────
+function hookFileInput(el) {
+  el.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+}
+hookFileInput(document.getElementById('dropInput'));
+hookFileInput(document.getElementById('csvInput'));
+
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault(); uploadZone.classList.remove('drag');
+  const f = e.dataTransfer.files[0]; if (f) handleFile(f);
+});
+
+function handleFile(file) {
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const wb = XLSX.read(ev.target.result, { type: 'binary' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      rawData = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      showFileReady(file.name, rawData.length - 1);
+    } catch(err) { alert('Could not read file: ' + err.message); }
+  };
+  reader.readAsBinaryString(file);
+}
+
+function showFileReady(name, rows) {
+  uploadZone.style.display = 'none';
+  document.getElementById('fileBar').classList.add('show');
+  document.getElementById('fileName').textContent = name;
+  document.getElementById('fileStats').textContent = rows.toLocaleString() + ' rows detected — ready to clean';
+  document.getElementById('rulesPanel').style.display = 'block';
+  document.getElementById('divider').style.display = 'block';
+  document.getElementById('runBtn').disabled = false;
+  document.getElementById('runStatus').textContent = 'Ready';
+  document.getElementById('logBox').className = 'log-box';
+  document.getElementById('logBox').innerHTML = '';
+}
+
+function clearFile() {
+  rawData = null; cleanedRows = [];
+  document.getElementById('dropInput').value = '';
+  document.getElementById('csvInput').value = '';
+  document.getElementById('fileBar').classList.remove('show');
+  uploadZone.style.display = '';
+  document.getElementById('rulesPanel').style.display = 'none';
+  document.getElementById('divider').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('runBtn').disabled = true;
+  document.getElementById('logBox').className = 'log-box';
+  document.getElementById('logBox').innerHTML = '';
+}
+
+// ── Logging ────────────────────────────────────────────────────────────
+function log(msg, cls) {
+  const box = document.getElementById('logBox');
+  box.classList.add('show');
+  const line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = msg;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+
+// ── Program mapping (exact logic from cleaner) ─────────────────────────
+function getProgram(r) {
+  const rawR = String(r[C.R] ?? '').trim();
+  const rawQ = String(r[C.Q] ?? '').trim();
+  const R = (rawR === 'NaN' || rawR === 'undefined') ? '' : rawR;
+  const E = String(r[C.E] ?? '').trim();
+  const e = E.toLowerCase();
+  const Q = (rawQ === 'NaN' || rawQ === 'undefined') ? '' : rawQ;
+
+  const isAnnual = R === 'Humanity Stream Plus Annual';
+  const isPlan   = R === 'Humanity Stream - Monthly Payment Plan';
+  const isPlusMo = R === 'Humanity Stream Plus Monthly';
+  const isHSbare = R === 'Humanity Stream';
+
+  if (R === '') {
+    if (Q === 'Donation') return 'Donation';
+    const qHS = Q === 'Humanity Stream' || Q === 'Humanity Stream - Monthly Payment Plan';
+    if (qHS) {
+      if (e === 'none')                              return 'Humanity Stream Annual';
+      if (e === 'humanity-stream')                   return 'Humanity Stream Annual';
+      if (e === 'mystical-journeys')                 return 'Humanity Stream Annual';
+      if (e === 'unlocking-the-intelligence')        return 'Unlocking the Intelligence of the Afterlife';
+      if (e === 'forbidden-science')                 return 'Forbidden Science';
+      if (e === '5-year-guide')                      return '5-Year Guide';
+      if (e === 'heaven-on-earth')                   return 'Heaven on Earth';
+      if (e === 'gregg-braden')                      return 'Humanity Stream Annual';
+      if (e === 'suzanne-giesemann' || e === 'suzanne-giesemann-asw') return 'The Suzanne Geisemann Masterclass';
+      if (e === 'psychic-portals')                   return 'Psychic Portals';
+      if (e === 'charles-eisenstein')                return 'The Charles Eisenstein Masterclass';
+      if (e === 'life-after-death')                  return 'Life After Death';
+      if (e === 'art-and-science')                   return 'The Art and Science of Living Consciously';
+      if (e === 'become-conscious')                  return 'Become a Conscious Creator';
+      if (e === 'enter-the-qi')                      return 'Enter the Qi';
+      if (e === 'cosmic-forces')                     return 'Cosmic Forces';
+      if (e === 'technology-consciousness-evolution') return 'Technology, Consciousness & Evolution';
+      if (e === 'sacred-journey')                    return 'Sacred Journey';
+      if (e === 'planetary-citizen')                 return 'Humanity Stream Annual';
+      return 'Humanity Stream Annual';
+    }
+    if (Q === 'Our Final Frontier') return 'Humanity Stream Annual';
+    return '';
+  }
+
+  if (isAnnual) {
+    if (e === 'none' || e === 'stream')             return 'Humanity Stream Annual';
+    if (e === 'g1summit')                           return '2025 Global Oneness Summit';
+    if (e === 'forbidden-science')                  return 'Forbidden Science';
+    if (e === 'unlocking-the-intelligence')         return 'Unlocking the Intelligence of the Afterlife';
+    if (e === 'suzanne-giesemann-asw' || e === 'suzanne-giesemann') return 'The Suzanne Geisemann Masterclass';
+    if (e === '5-year-guide')                       return '5-Year Guide';
+    if (e === 'become-conscious')                   return 'Become a Conscious Creator';
+    if (e === 'awaken-your-divinity' || e === 'collection-awaken-your-divinity') return 'Awaken your Divinity';
+    if (e === 'heaven-on-earth')                    return 'Heaven on Earth';
+    if (e === 'life-after-death')                   return 'Life After Death';
+    if (e === 'technology-consciousness-evolution') return 'Technology, Consciousness & Evolution';
+    if (e === 'psychic-portals')                    return 'Psychic Portals';
+    if (e === 'connect-to-your-guides')             return 'Connect to your Spirit Guides';
+    if (e === 'charles-eisenstein')                 return 'The Charles Eisenstein Masterclass';
+    if (e === 'art-and-science')                    return 'The Art and Science of Living Consciously';
+    if (e === 'cosmic-forces')                      return 'Cosmic Forces';
+    if (e === 'enter-the-qi')                       return 'Enter the Qi';
+    if (e === 'heavens-whisper')                    return 'Heavens Whisper';
+    if (e === 'higher-self')                        return 'Higher Self';
+    if (e === 'our-final-frontier' || e === 'planetary-citizen' || e === 'mystical-journeys' || e === 'joyful-abundance' || e === 'nde-summit' || e === 'gregg-braden') return 'Humanity Stream Annual';
+    if (e === 'what-people-bring')                  return 'What People Bring';
+    return 'Humanity Stream Annual';
+  }
+
+  if (isPlan) {
+    if (e === 'none' || e === 'stream')             return 'Humanity Stream Monthly';
+    if (e === 'g1summit')                           return '2025 Global Oneness Summit';
+    if (e === 'forbidden-science')                  return 'Forbidden Science';
+    if (e === 'suzanne-giesemann-asw' || e === 'suzanne-giesemann') return 'The Suzanne Geisemann Masterclass';
+    if (e === '5-year-guide')                       return '5-Year Guide';
+    if (e === 'become-conscious')                   return 'Become a Conscious Creator';
+    if (e === 'awaken-your-divinity' || e === 'collection-awaken-your-divinity') return 'Awaken your Divinity';
+    if (e === 'heaven-on-earth')                    return 'Heaven on Earth';
+    if (e === 'life-after-death')                   return 'Life After Death';
+    if (e === 'technology-consciousness-evolution') return 'Technology, Consciousness & Evolution';
+    if (e === 'psychic-portals')                    return 'Psychic Portals';
+    if (e === 'connect-to-your-guides')             return 'Connect to your Spirit Guides';
+    if (e === 'charles-eisenstein')                 return 'The Charles Eisenstein Masterclass';
+    if (e === 'art-and-science')                    return 'The Art and Science of Living Consciously';
+    if (e === 'cosmic-forces')                      return 'Cosmic Forces';
+    if (e === 'enter-the-qi')                       return 'Enter the Qi';
+    if (e === 'heavens-whisper')                    return 'Heavens Whisper';
+    if (e === 'higher-self')                        return 'Higher Self';
+    if (e === 'unlocking-the-intelligence')         return 'Unlocking the Intelligence of the Afterlife';
+    if (e === 'mystical-journeys' || e === 'gregg-braden' || e === 'joyful-abundance' || e === 'planetary-citizen' || e === 'our-final-frontier') return 'Humanity Stream Monthly';
+    return 'Humanity Stream Monthly';
+  }
+
+  if (isPlusMo) {
+    if (e === 'none' || e === 'stream' || E === 'God') return 'Humanity Stream Monthly';
+    if (e === 'unlocking-the-intelligence')         return 'Unlocking the Intelligence of the Afterlife';
+    if (e === 'g1summit')                           return '2025 Global Oneness Summit';
+    if (e === 'forbidden-science')                  return 'Forbidden Science';
+    if (e === 'suzanne-giesemann-asw' || e === 'suzanne-giesemann') return 'The Suzanne Geisemann Masterclass';
+    if (e === '5-year-guide')                       return '5-Year Guide';
+    if (e === 'become-conscious')                   return 'Become a Conscious Creator';
+    if (e === 'awaken-your-divinity' || e === 'collection-awaken-your-divinity') return 'Awaken your Divinity';
+    if (e === 'heaven-on-earth')                    return 'Heaven on Earth';
+    if (e === 'life-after-death')                   return 'Life After Death';
+    if (e === 'technology-consciousness-evolution') return 'Technology, Consciousness & Evolution';
+    if (e === 'psychic-portals')                    return 'Psychic Portals';
+    if (e === 'connect-to-your-guides')             return 'Connect to your Spirit Guides';
+    if (e === 'charles-eisenstein')                 return 'The Charles Eisenstein Masterclass';
+    if (e === 'art-and-science')                    return 'The Art and Science of Living Consciously';
+    if (e === 'cosmic-forces')                      return 'Cosmic Forces';
+    if (e === 'enter-the-qi')                       return 'Enter the Qi';
+    if (e === 'heavens-whisper')                    return 'Heavens Whisper';
+    if (e === 'higher-self')                        return 'Higher Self';
+    if (e === 'joyful-abundance' || e === 'kara-udziela' || e === 'mystical-journeys' || e === 'our-final-frontier' || e === 'planetary-citizen' || e === 'gregg-braden' || e === 'nde-summit') return 'Humanity Stream Monthly';
+    if (e.includes('smarter') && e.includes('stronger')) return '5-Year Guide';
+    if (e === 'what-people-bring')                  return 'What People Bring';
+    return 'Humanity Stream Monthly';
+  }
+
+  if (isHSbare) {
+    if (e === 'sacred-journey') return 'Sacred Journey';
+    return 'Humanity Stream Annual';
+  }
+
+  if (R === 'AI & Conscious Living Summit 2025')   return 'AI & Conscious Living Summit 2025';
+  if (R === 'The Sacred Code Bundle')              return 'The Sacred Code Bundle';
+  if (R === 'Coming Back Changed Summit Bundle')   return 'Coming Back Changed Summit Bundle';
+  if (R === 'NDE Journey Bundle') { if (e === 'what-people-bring') return 'What People Bring'; return 'NDE Journey Bundle'; }
+  if (R === 'Planetary Citizen Summit Bundle')     return 'Planetary Citizen Summit Bundle';
+  if (R.includes('Yearly') || R.includes('Annual')) return 'Humanity Stream Annual';
+  if (R.includes('Monthly') || R.includes('Trial') || R.includes('Legacy')) return 'Humanity Stream Monthly';
+  return '';
+}
+
+// ── Cleaning logic ─────────────────────────────────────────────────────
+function runCleanup() {
+  if (!rawData) return;
+  document.getElementById('logBox').innerHTML = '';
+  document.getElementById('logBox').className = 'log-box';
+  document.getElementById('runBtn').disabled = true;
+  document.getElementById('runStatus').textContent = 'Processing…';
+
+  setTimeout(() => {
+    try {
+      const header = rawData[0].map(h => String(h).trim());
+      let rows = rawData.slice(1).map(r => [...r]);
+      log('📋 Loaded ' + rows.length + ' rows', 'log-info');
+
+      // Rule: remove refunds
+      if (checks[2]) {
+        const refundIds = new Set(), remove = new Set();
+        rows.forEach((r, i) => {
+          const id = String(r[C.A] || ''), type = String(r[C.J] || '').toLowerCase(), total = Number(r[C.H]);
+          if (id.endsWith('_refund') || type === 'refund' || total < 0) { remove.add(i); refundIds.add(id.replace(/_refund$/, '')); }
+        });
+        rows.forEach((r, i) => { if (!remove.has(i) && refundIds.has(String(r[C.A] || ''))) remove.add(i); });
+        const before = rows.length;
+        rows = rows.filter((_, i) => !remove.has(i));
+        log('🗑  Removed ' + (before - rows.length) + ' refund/matched rows', 'log-warn');
+      }
+
+      // Compute programs BEFORE dividing H
+      const programs = checks[4] ? rows.map(r => getProgram(r)) : rows.map(() => '');
+
+      // Rule: divide H by 100
+      if (checks[0]) {
+        let n = 0;
+        rows.forEach(r => { const v = parseFloat(r[C.H]); if (!isNaN(v)) { r[C.H] = parseFloat((v/100).toFixed(2)); n++; } });
+        log('💲 Divided ' + n + ' values in col H by 100', 'log-ok');
+      }
+
+      // Rule: convert timestamps
+      if (checks[1]) {
+        let n = 0;
+        rows.forEach(r => {
+          const ts = parseInt(r[C.I]);
+          if (!isNaN(ts) && ts > 1000000000) {
+            const d = new Date(ts * 1000);
+            r[C.I] = String(d.getUTCMonth()+1).padStart(2,'0') + '/' + String(d.getUTCDate()).padStart(2,'0') + '/' + d.getUTCFullYear();
+            n++;
+          }
+        });
+        log('📅 Converted ' + n + ' timestamps in col I', 'log-ok');
+      }
+
+      // Build cleaned rows as objects for the dashboard
+      cleanedRows = rows.map((r, idx) => {
+        const hv = parseFloat(r[C.H]);
+        const net = checks[3] ? (isNaN(hv) ? 0 : parseFloat((hv - hv*0.04).toFixed(2))) : hv;
+        const obj = {};
+        header.forEach((h, i) => { obj[h] = r[i]; });
+        obj['_total']     = isNaN(hv) ? 0 : hv;
+        obj['_net']       = net;
+        obj['_date']      = r[C.I];   // already formatted MM/DD/YYYY
+        const rawAff = String(r[C.B] || '').trim() || 'none';
+        obj['_affiliate'] = lookupAffiliate(rawAff);
+        obj['_program']   = programs[idx] || 'Other';
+        return obj;
+      });
+
+      const mapped = cleanedRows.filter(r => r['_program'] && r['_program'] !== 'Other').length;
+      log('🏷  Programs: ' + mapped + ' mapped, ' + (cleanedRows.length - mapped) + ' other', mapped === cleanedRows.length ? 'log-ok' : 'log-warn');
+      log('✅ Done — ' + cleanedRows.length + ' rows ready', 'log-ok');
+
+      document.getElementById('runStatus').textContent = cleanedRows.length.toLocaleString() + ' rows loaded';
+      document.getElementById('runBtn').disabled = false;
+
+      initDashboard();
+    } catch(err) {
+      log('ERROR: ' + err.message, 'log-err');
+      document.getElementById('runStatus').textContent = 'Failed — see log';
+      document.getElementById('runBtn').disabled = false;
+    }
+  }, 60);
+}
+
+// ── Dashboard init ─────────────────────────────────────────────────────
+function parseDate(dateStr) {
+  // expects MM/DD/YYYY
+  if (!dateStr) return null;
+  const parts = String(dateStr).split('/');
+  if (parts.length === 3) return new Date(+parts[2], +parts[0]-1, +parts[1]);
+  return new Date(dateStr);
+}
+
+function formatPeriod(dateStr, type) {
+  const d = parseDate(dateStr);
+  if (!d || isNaN(d)) return '?';
+  if (type === 'day')   return String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0') + '/' + d.getFullYear();
+  if (type === 'month') return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+  if (type === 'year')  return String(d.getFullYear());
+  return dateStr;
+}
+
+function initDashboard() {
+  const affiliates = [...new Set(cleanedRows.map(r => r['_affiliate']))].sort();
+  const programs   = [...new Set(cleanedRows.map(r => r['_program']).filter(Boolean))].sort();
+
+  const aEl = document.getElementById('affiliateFilter');
+  aEl.innerHTML = '<option value="all">All affiliates</option>' + affiliates.map(a => `<option value="${encodeURIComponent(a)}">${a}</option>`).join('');
+
+  const pEl = document.getElementById('programFilter');
+  pEl.innerHTML = '<option value="all">All programs</option>' + programs.map(p => `<option value="${encodeURIComponent(p)}">${p}</option>`).join('');
+
+  onPeriodTypeChange();
+
+  const dash = document.getElementById('dashboard');
+  dash.style.display = 'block';
+  dash.classList.add('show');
+
+  const minD = cleanedRows.reduce((m,r)=> { const d=parseDate(r['_date']); return d&&d<m?d:m; }, new Date());
+  const maxD = cleanedRows.reduce((m,r)=> { const d=parseDate(r['_date']); return d&&d>m?d:m; }, new Date(0));
+  document.getElementById('dashMeta').textContent =
+    minD.toLocaleDateString('en-US',{month:'short',year:'numeric'}) + ' – ' +
+    maxD.toLocaleDateString('en-US',{month:'short',year:'numeric'}) +
+    ' · ' + cleanedRows.length.toLocaleString() + ' transactions';
+}
+
+function onPeriodTypeChange() {
+  const type = document.getElementById('periodType').value;
+  const periods = [...new Set(cleanedRows.map(r => formatPeriod(r['_date'], type)))].filter(p=>p!=='?').sort().reverse();
+  const el = document.getElementById('periodValue');
+  el.innerHTML = '<option value="all">All time</option>' + periods.map(p => `<option value="${p}">${p}</option>`).join('');
+  render();
+}
+
+function filterRows() {
+  const type      = document.getElementById('periodType').value;
+  const period    = document.getElementById('periodValue').value;
+  const affiliate = decodeURIComponent(document.getElementById('affiliateFilter').value);
+  const program   = decodeURIComponent(document.getElementById('programFilter').value);
+
+  return cleanedRows.filter(r => {
+    if (period !== 'all' && formatPeriod(r['_date'], type) !== period) return false;
+    if (affiliate !== 'all' && r['_affiliate'] !== affiliate) return false;
+    if (program !== 'all' && r['_program'] !== program) return false;
+    return true;
+  });
+}
+
+function render() {
+  const type = document.getElementById('periodType').value;
+  const rows = filterRows();
+
+  const totalRev  = rows.reduce((s,r) => s + r['_total'], 0);
+  const totalNet  = rows.reduce((s,r) => s + r['_net'], 0);
+  const count     = rows.length;
+  const avg       = count ? totalRev / count : 0;
+
+  // Metrics
+  document.getElementById('metricsRow').innerHTML = `
+    <div class="metric"><div class="metric-label">Total revenue</div><div class="metric-value">$${totalRev.toLocaleString('en-US',{maximumFractionDigits:0})}</div><div class="metric-sub">${count.toLocaleString()} transactions</div></div>
+    <div class="metric"><div class="metric-label">Net sales (−4%)</div><div class="metric-value">$${totalNet.toLocaleString('en-US',{maximumFractionDigits:0})}</div><div class="metric-sub">after platform fees</div></div>
+    <div class="metric"><div class="metric-label">Avg. per sale</div><div class="metric-value">$${avg.toFixed(0)}</div><div class="metric-sub">gross average</div></div>
+    <div class="metric"><div class="metric-label">Affiliates active</div><div class="metric-value">${[...new Set(rows.map(r=>r['_affiliate']))].length}</div><div class="metric-sub">in this period</div></div>
+  `;
+
+  // By period for bar chart
+  const byPeriod = {};
+  rows.forEach(r => { const p = formatPeriod(r['_date'], type); byPeriod[p] = (byPeriod[p]||0) + r['_total']; });
+  const periodKeys = Object.keys(byPeriod).filter(p=>p!=='?').sort();
+  document.getElementById('timeChartTitle').textContent = 'Revenue by ' + type;
+
+  if (timeChart) timeChart.destroy();
+  timeChart = new Chart(document.getElementById('timeChart'), {
+    type: 'bar',
+    data: {
+      labels: periodKeys,
+      datasets: [{ label: 'Revenue', data: periodKeys.map(p => Math.round(byPeriod[p]||0)), backgroundColor: '#1D9E75', borderRadius: 3, borderSkipped: false }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => '$' + c.parsed.y.toLocaleString() } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#a09d97', font: { size: 10 }, maxRotation: 45, autoSkip: true, maxTicksLimit: 18 } },
+        y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: '#a09d97', font: { size: 10 }, callback: v => '$' + (v>=1000 ? (v/1000).toFixed(0)+'k' : v) } }
+      }
+    }
+  });
+
+  // By program for donut
+  const byProg = {};
+  rows.forEach(r => { const p = r['_program']||'Other'; byProg[p] = (byProg[p]||0) + r['_total']; });
+  const progEntries = Object.entries(byProg).sort((a,b)=>b[1]-a[1]).slice(0,10);
+
+  document.getElementById('pieLegend').innerHTML = progEntries.map(([name],i) =>
+    `<span class="legend-item"><span class="legend-dot" style="background:${COLORS[i%COLORS.length]}"></span>${name.length>18?name.slice(0,18)+'…':name}</span>`
+  ).join('');
+
+  if (pieChart) pieChart.destroy();
+  pieChart = new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: {
+      labels: progEntries.map(([n])=>n),
+      datasets: [{ data: progEntries.map(([,v]) => Math.round(v)), backgroundColor: COLORS.slice(0, progEntries.length), borderWidth: 0, hoverOffset: 4 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '62%',
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => { const pct = totalRev > 0 ? ((c.parsed/totalRev)*100).toFixed(1) : 0; return c.label + ': $' + c.parsed.toLocaleString() + ' (' + pct + '%)'; } } }
+      }
+    }
+  });
+
+  // Affiliate table
+  const byAff = {};
+  const byAffCount = {};
+  rows.forEach(r => {
+    const a = r['_affiliate']; byAff[a] = (byAff[a]||0) + r['_total']; byAffCount[a] = (byAffCount[a]||0) + 1;
+  });
+  const affEntries = Object.entries(byAff).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  document.querySelector('#affiliateTable tbody').innerHTML = affEntries.map(([name,val], i) => `
+    <tr>
+      <td>${name}</td>
+      <td class="mono">$${Math.round(val).toLocaleString()}</td>
+      <td class="mono">${byAffCount[name]}</td>
+      <td><span class="badge ${i<3?'badge-green':'badge-blue'}">${totalRev>0?((val/totalRev)*100).toFixed(1):0}%</span></td>
+    </tr>`).join('');
+
+  // Program table
+  document.querySelector('#programTable tbody').innerHTML = progEntries.map(([name,val], i) => {
+    const cnt = rows.filter(r => r['_program'] === name).length;
+    return `<tr>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${name}">${name}</td>
+      <td class="mono">$${Math.round(val).toLocaleString()}</td>
+      <td class="mono">${cnt}</td>
+      <td><span class="badge ${i<3?'badge-green':i<6?'badge-blue':'badge-amber'}">${totalRev>0?((val/totalRev)*100).toFixed(1):0}%</span></td>
+    </tr>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
